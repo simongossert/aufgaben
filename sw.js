@@ -1,4 +1,4 @@
-var VERSION = "aufgaben-v10";
+var VERSION = "aufgaben-v11";
 var DATEIEN = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(DATEIEN); }).then(function () { return self.skipWaiting(); }));

@@ -2017,7 +2017,28 @@ function zerlege(text, h, roh) {
     r.readAsText(f);
   });
 
+  /* ---------- Aufgabe per Link anlegen (?neu=Titel&notiz=…&deadline=JJJJ-MM-TT&plan=…&mandant=…&projekt=…) ---------- */
+  function linkAufgabe() {
+    var q;
+    try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
+    var t = (q.get("neu") || q.get("titel") || "").trim();
+    if (!t) return;
+    try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+    var h = heute(), p = zerlege(t, h, false), notiz = (q.get("notiz") || "").trim();
+    var dOk = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || "") ? s : ""; };
+    var doppelt = aufgaben.some(function (x) { return !x.erledigt && x.titel === p.titel && x.notiz === notiz; });
+    if (doppelt) { toast("Diese Aufgabe ist schon vorhanden: " + p.titel); return; }
+    var a = norm({ titel: p.titel, eingang: h, notiz: notiz,
+      deadline: dOk(q.get("deadline")) || p.deadline, plan: dOk(q.get("plan")) || p.plan,
+      wichtig: p.wichtig || q.get("wichtig") === "1", dringend: p.dringend || q.get("dringend") === "1",
+      quelle: q.get("quelle") || p.quelle, mandant: q.get("mandant") || p.mandant, projekt: q.get("projekt") || p.projekt,
+      unter: p.unter.map(function (x) { return { titel: x }; }) });
+    aufgaben.push(a); ui.neueId = a.id; speichern();
+    toast("Per Link hinzugefügt: " + a.titel);
+  }
+
   dateiInit();
+  linkAufgabe();
   setTimeout(abendPruefen, 900); setInterval(abendPruefen, 60000);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") abendPruefen(); });
   setInterval(function () { var z = $("lz"); if (z && meta.timer) z.textContent = hms(Math.max(0, Math.round((Date.now() - new Date(meta.timer.start).getTime()) / 1000))); }, 1000);
